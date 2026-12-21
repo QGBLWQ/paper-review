@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paper Review · 双向 PDF 论文审阅</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btnOpenPicker" class="btn btn-secondary" title="切换论文 PDF">📂 切换论文</button>
+      <div class="doc-meta">
+        <span id="docTitle" class="doc-title">未打开论文</span>
+        <span id="synctexBadge" class="badge badge-muted hidden">PDF Only</span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="segmented" role="group" aria-label="批注模式">
+        <button id="modeText" class="seg-btn active" title="划词高亮评注 (T)">✍️ 划词</button>
+        <button id="modeArea" class="seg-btn" title="框选图表/公式区域 (A)">⬜ 框选</button>
+      </div>
+      <div class="zoom-group">
+        <button id="btnZoomOut" class="btn-icon" title="缩小">−</button>
+        <span id="zoomLabel" class="zoom-label">135%</span>
+        <button id="btnZoomIn" class="btn-icon" title="放大">＋</button>
+        <button id="btnFitWidth" class="btn-icon" title="适配宽度">↔</button>
+      </div>
+      <span id="pageIndicator" class="page-indicator">0 / 0</span>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btnCopyProcess" class="btn btn-primary" title="复制给 Antigravity 的处理评注指令">✨ 让 AI 处理评注</button>
+      <button id="btnCopyReview" class="btn btn-secondary" title="复制给 Antigravity 的全文审稿指令">🔍 让 AI 审稿</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section id="viewerPane" class="viewer-pane">
+      <div id="emptyState" class="empty-state">
+        <div class="empty-card">
+          <h2>Paper Review</h2>
+          <p>在 PDF 旁划词或框选加评注，Antigravity 直接读取修改并回写 AI 审稿意见。</p>
+          <button id="btnEmptyOpen" class="btn btn-primary">📂 选择一篇论文 PDF</button>
+        </div>
+      </div>
+      <div id="pagesContainer" class="pages-container"></div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="filter-tabs" id="filterTabs">
+          <button class="tab active" data-filter="open">未解决 <span class="count" id="cntOpen">0</span></button>
+          <button class="tab" data-filter="all">全部 <span class="count" id="cntAll">0</span></button>
+          <button class="tab" data-filter="ai">AI <span class="count" id="cntAi">0</span></button>
+          <button class="tab" data-filter="resolved">已解决 <span class="count" id="cntResolved">0</span></button>
+        </div>
+      </div>
+
+      <!-- Inline new-comment composer -->
+      <div id="composer" class="composer hidden">
+        <div class="composer-head">
+          <span id="composerLoc" class="composer-loc">第 1 页</span>
+          <span id="composerTex" class="tex-pill hidden"></span>
+          <button id="btnCancelCompose" class="btn-ghost-sm" title="取消 (Esc)">✕</button>
+        </div>
+        <div id="composerQuote" class="composer-quote hidden"></div>
+        <div class="tag-row" id="composerTags">
+          <button class="tag-btn active" data-tag="rewrite">改写</button>
+          <button class="tag-btn" data-tag="issue">问题</button>
+          <button class="tag-btn" data-tag="cut">删减</button>
+          <button class="tag-btn" data-tag="check">核对</button>
+          <button class="tag-btn" data-tag="layout">排版</button>
+        </div>
+        <textarea id="composerInput" rows="3" placeholder="写下你的修改意见或问题… (Ctrl+Enter 提交)"></textarea>
+        <div class="composer-actions">
+          <span class="hint">Ctrl+Enter 发送</span>
+          <button id="btnSubmitCompose" class="btn btn-primary btn-sm">保存评注</button>
+        </div>
+      </div>
+
+      <div id="commentsList" class="comments-list"></div>
+    </aside>
+  </main>
+
+  <!-- Floating quick-add button near text selection -->
+  <button id="selectionFab" class="selection-fab hidden">💬 添加评注</button>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- File Picker Modal -->
+  <div id="pickerModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>选择论文 PDF</h3>
+        <button id="btnClosePicker" class="btn-icon">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="path-bar">
+          <input id="directPathInput" type="text" placeholder="粘贴或输入 PDF 路径（如 E:\papers\main.pdf）回车打开" />
+          <button id="btnOpenDirect" class="btn btn-primary btn-sm">打开</button>
+        </div>
+
+        <div id="recentSection" class="picker-section hidden">
+          <div class="section-label">最近打开</div>
+          <div id="recentList" class="file-list"></div>
+        </div>
+
+        <div class="picker-section">
+          <div class="browse-head">
+            <div class="section-label">目录浏览</div>
+            <div id="quickRoots" class="quick-roots"></div>
+          </div>
+          <div class="dir-crumb">
+            <button id="btnDirUp" class="btn btn-secondary btn-sm">↑ 上级</button>
+            <span id="currentDirLabel" class="dir-path"></span>
+          </div>
+          <div id="browseList" class="file-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

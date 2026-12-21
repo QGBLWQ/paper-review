@@ -1,0 +1,17 @@
+{
+  "name": "paper-review",
+  "version": "1.0.0",
+  "description": "Lightweight local PDF paper review app with bidirectional AI annotations and SyncTeX LaTeX linking",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test-smoke.mjs"
+  },
+  "bin": {
+    "paper-review-cli": "./review-cli.mjs"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^4.10.38"
+  }
+}
